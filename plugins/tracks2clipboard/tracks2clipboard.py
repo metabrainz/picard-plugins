@@ -3,7 +3,7 @@
 PLUGIN_NAME = "Copy Cluster to Clipboard"
 PLUGIN_AUTHOR = "Michael Elsdörfer, Sambhav Kothari"
 PLUGIN_DESCRIPTION = "Exports a cluster's tracks to the clipboard, so it can be copied into the tracklist field on MusicBrainz"
-PLUGIN_VERSION = "1.0"
+PLUGIN_VERSION = "1.1"
 PLUGIN_API_VERSIONS = ["2.0"]
 
 
@@ -22,30 +22,30 @@ class CopyClusterToClipboard(BaseAction):
         cluster = objs[0]
 
         artists = set()
-        for i, file in enumerate(cluster.files):
+        for file in cluster.files:
             artists.add(file.metadata["artist"])
 
         tracks = []
-        for i, file in enumerate(cluster.files):
+        for position, file in enumerate(cluster.files, start=1):
+            metadata = file.metadata
             try:
-                i = int(file.metadata["tracknumber"])
-            except:
-                i += 1
+                disc_number = int(metadata["discnumber"])
+            except (TypeError, ValueError):
+                disc_number = 1
+            try:
+                track_number = int(metadata["tracknumber"])
+            except (TypeError, ValueError):
+                track_number = position
 
             if len(artists) > 1:
-                tracks.append((i, "%s. %s - %s (%s)" % (
-                    i,
-                    file.metadata["title"],
-                    file.metadata["artist"],
-                    format_time(file.metadata.length))))
+                line = "%s. %s - %s (%s)" % (
+                    track_number, metadata["title"], metadata["artist"], format_time(metadata.length))
             else:
-                tracks.append((i, "%s. %s (%s)" % (
-                    i,
-                    file.metadata["title"],
-                    format_time(file.metadata.length))))
+                line = "%s. %s (%s)" % (track_number, metadata["title"], format_time(metadata.length))
+            tracks.append((disc_number, track_number, line))
 
         clipboard = QtWidgets.QApplication.clipboard()
-        clipboard.setText("\n".join([x[1] for x in sorted(tracks)]))
+        clipboard.setText("\n".join(line for _, _, line in sorted(tracks)))
 
 
 register_cluster_action(CopyClusterToClipboard())
