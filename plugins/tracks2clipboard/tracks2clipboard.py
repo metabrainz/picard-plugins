@@ -13,6 +13,14 @@ from picard.util import format_time
 from picard.ui.itemviews import BaseAction, register_cluster_action
 
 
+def parse_number(value, default):
+    """Return the leading number of a tag such as "2" or "2/3"."""
+    try:
+        return int(str(value).split("/")[0])
+    except (TypeError, ValueError):
+        return default
+
+
 class CopyClusterToClipboard(BaseAction):
     NAME = "Copy Cluster to Clipboard..."
 
@@ -28,14 +36,8 @@ class CopyClusterToClipboard(BaseAction):
         tracks = []
         for position, file in enumerate(cluster.files, start=1):
             metadata = file.metadata
-            try:
-                disc_number = int(metadata["discnumber"])
-            except (TypeError, ValueError):
-                disc_number = 1
-            try:
-                track_number = int(metadata["tracknumber"])
-            except (TypeError, ValueError):
-                track_number = position
+            disc_number = parse_number(metadata["discnumber"], 1)
+            track_number = parse_number(metadata["tracknumber"], position)
 
             if len(artists) > 1:
                 line = "%s. %s - %s (%s)" % (

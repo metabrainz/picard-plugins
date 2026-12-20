@@ -36,3 +36,18 @@ class TestTracksToClipboard(unittest.TestCase):
             dict(tracknumber="1", artist="Band", title="First"),
         ])
         self.assertEqual(text, "1. First (1:00)\n2. Second (1:00)")
+
+    def test_number_tags_with_totals(self):
+        text = self.copy_tracks([
+            dict(discnumber="2/2", tracknumber="1/2", artist="Band", title="Encore"),
+            dict(discnumber="1/2", tracknumber="2/2", artist="Band", title="Second"),
+            dict(discnumber="1/2", tracknumber="1/2", artist="Band", title="First"),
+        ])
+        self.assertEqual(text, "1. First (1:00)\n2. Second (1:00)\n1. Encore (1:00)")
+
+    def test_invalid_track_number_uses_cluster_position(self):
+        text = self.copy_tracks([
+            dict(tracknumber="", artist="Band", title="First"),
+            dict(tracknumber="x", artist="Band", title="Second"),
+        ])
+        self.assertEqual(text, "1. First (1:00)\n2. Second (1:00)")
