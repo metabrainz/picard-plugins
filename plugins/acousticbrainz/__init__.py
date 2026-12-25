@@ -46,7 +46,7 @@ PLUGIN_API_VERSIONS = ["2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7"]
 # =============================================================================
 
 ACOUSTICBRAINZ_HOST = "acousticbrainz.org"
-ACOUSTICBRAINZ_PORT = 80
+ACOUSTICBRAINZ_PORT = 443
 
 
 # Subset of the low level data to add as tags.
