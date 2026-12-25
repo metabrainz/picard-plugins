@@ -41,7 +41,7 @@ from picard.webservice import ratecontrol
 from picard.util import load_json
 
 ACOUSTICBRAINZ_HOST = "acousticbrainz.org"
-ACOUSTICBRAINZ_PORT = 80
+ACOUSTICBRAINZ_PORT = 443
 
 ratecontrol.set_minimum_delay((ACOUSTICBRAINZ_HOST, ACOUSTICBRAINZ_PORT), 1000)
 
